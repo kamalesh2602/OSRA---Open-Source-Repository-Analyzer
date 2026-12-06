@@ -1,0 +1,9 @@
+variant,best_silhouette_rank,best_davies_bouldin_rank,best_calinski_harabasz_rank,k5_silhouette_rank,k5_davies_bouldin_rank,k5_calinski_harabasz_rank,k5_stability_mean_ari_rank,mean_rank,criteria_won
+V6_selected,4.0,7.0,1.0,1.0,1.0,1.0,1.0,2.2857142857142856,5
+V5_drop_capped_log,5.0,6.0,3.0,3.0,3.0,2.0,2.0,3.4285714285714284,0
+V7_minimal_all_fixes,7.0,4.0,4.0,2.0,2.0,3.0,3.0,3.5714285714285716,0
+V3_drop_capped,1.0,1.0,6.0,4.0,5.0,6.0,7.0,4.285714285714286,2
+V0_baseline,2.0,3.0,7.0,5.0,6.0,7.0,6.0,5.142857142857143,0
+V2_log1p,6.0,8.0,2.0,6.0,7.0,4.0,5.0,5.428571428571429,0
+V4_all_fixes,8.0,2.0,5.0,7.0,8.0,5.0,4.0,5.571428571428571,0
+V1_remove_redundant,3.0,5.0,8.0,8.0,4.0,8.0,8.0,6.285714285714286,0
