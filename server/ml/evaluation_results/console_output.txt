@@ -1,0 +1,230 @@
+
+==============================================================================
+OSRA ML EVALUATION BENCHMARK
+==============================================================================
+Read-only evaluation. Production artifacts and the prediction pipeline are not modified.
+
+Python  : 3.12.0
+pandas  : 3.1.2
+numpy   : 2.5.5
+sklearn : 1.9.0
+
+==============================================================================
+1. DATASET INFORMATION
+==============================================================================
+Training feature dataset : ml/data/processed/feature_dataset.csv
+Repositories             : 250
+PCA features used        : 27
+Processed metadata table : 250 rows x 26 columns (ml/data/processed/processed_dataset.csv)
+Missing values           : 0
+Duplicate owner/repo     : 0
+Source categories        : Growing=40, SmallActive=40, Dormant=40, Archived=35, New=35, Hobby=35, Enterprise=25
+Language counts (top 8)  : Python=48, Unknown=44, JavaScript=34, TypeScript=31, Shell=10, Go=10, Java=10, HTML=8
+Created-at range         : 2009-05-27 16:29:46+00:00 to 2026-06-04 20:48:10+00:00
+Latest updated_at        : 2026-07-14 12:26:20+00:00
+GitHub API page caps     : contributors: max=30, at_cap=86, releases: max=30, at_cap=42, branches: max=30, at_cap=35
+Stars == watchers        : 250/250 rows
+Archived repositories    : 38
+Deployed labels          : loaded from clustered_dataset.csv
+
+==============================================================================
+2. FEATURE AND PCA INFORMATION
+==============================================================================
+Pre-PCA feature count    : 41
+Pre-PCA feature columns  : stars, forks, watchers, subscribers, open_issues, size, topics_count, contributors, releases, branches, readme_size, has_wiki, has_projects, has_issues, has_pages, archived, disabled, repository_age_days, days_since_last_update, days_since_last_commit, fork_star_ratio, stars_per_contributor, issues_per_star, documentation_score, stars_per_day, contributors_per_day, releases_per_year, commit_recency_score, update_recency_score, contributors_per_branch, watchers_per_star, subscribers_per_star, language_C, language_C++, language_Go, language_Java, language_JavaScript, language_Other, language_Python, language_Rust, language_TypeScript
+PCA components           : 27
+Cumulative variance      : 0.9531
+First 5 cumulative EVR   : 0.1748, 0.2652, 0.3354, 0.3905, 0.4401
+Language categories      : C, C++, Go, Java, JavaScript, Other, Python, Rust, TypeScript
+
+Artifact audit:
+  scaler.pkl             : StandardScaler, input features=41
+  pca.pkl                : PCA, input=41, components=27
+  kmeans.pkl             : KMeans, K=5, input features=27, inertia=6592.45, random_state=42, n_init=20
+  labels match stored    : True
+  predict() matches      : True
+  PCA components match   : True
+  PCA input matches cols : True
+  scaler input match     : True
+
+Evaluation space: all metrics below are computed on the exact checked-in 27-PC matrix used to fit the deployed K-Means model. This is an in-sample evaluation; it is not an out-of-sample generalization estimate.
+
+==============================================================================
+3. K SELECTION COMPARISON (K-Means, K=2..10)
+==============================================================================
+Configuration: random_state=42, n_init=20, evaluated on the checked-in 27-PC feature dataset.
+
++----+----------------+------------+----------------+-------------------+----------------------------+
+|  K | Inertia (WCSS) | Silhouette | Davies-Bouldin | Calinski-Harabasz | Cluster sizes              |
++----+----------------+------------+----------------+-------------------+----------------------------+
+|  2 |        8276.57 |     0.3549 |         1.7332 |             37.57 | 223/27                     |
+|  3 |        7520.37 |     0.1639 |         1.7892 |             33.01 | 188/36/26                  |
+|  4 |        7005.31 |     0.1310 |         2.2692 |             29.56 | 36/64/26/124               |
+|  5 |        6592.45 |     0.1334 |         2.0742 |             27.30 | 118/35/69/22/6             |
+|  6 |        6247.56 |     0.1454 |         1.8706 |             25.64 | 5/36/6/61/18/124           |
+|  7 |        5943.55 |     0.1120 |         1.7681 |             24.44 | 5/47/67/36/20/74/1         |
+|  8 |        5643.78 |     0.1483 |         1.5932 |             23.81 | 121/17/36/25/41/4/5/1      |
+|  9 |        5450.82 |     0.1315 |         1.5484 |             22.55 | 69/60/20/50/4/35/1/1/10    |
+| 10 |        5130.42 |     0.1436 |         1.5648 |             22.87 | 10/66/65/17/1/40/10/5/31/5 |
++----+----------------+------------+----------------+-------------------+----------------------------+
+
+Best K according to each metric:
+  Inertia (lower better)            : K=10
+  Silhouette (higher better)        : K=2
+  Davies-Bouldin (lower better)     : K=9
+  Calinski-Harabasz (higher better) : K=2
+
+Note: inertia decreases monotonically as K grows, so the lowest inertia is always the largest K tested. It is not a standalone model-selection criterion.
+
+Position of the deployed K=5 solution:
+  Silhouette rank       : 6 of 9
+  Davies-Bouldin rank   : 8 of 9
+  Calinski-Harabasz rank: 4 of 9
+  No single K wins every metric. The experiment reports the metric preferences separately instead of auto-selecting a K from one score.
+
+==============================================================================
+4. ALGORITHM COMPARISON (same 27-PC dataset)
+==============================================================================
+KMeans: random_state=42, n_init=20.
+Agglomerative: Ward linkage, Euclidean distance.
+GMM: full covariance, n_init=5, reg_covar=1e-06, assignment = argmax responsibilities.
+
++--------------------+----+------------+----------------+-------------------+-------+----------------------------+-------------------------------+
+| Algorithm          |  K | Silhouette | Davies-Bouldin | Calinski-Harabasz | Found | Cluster sizes              | Status                        |
++--------------------+----+------------+----------------+-------------------+-------+----------------------------+-------------------------------+
+| KMeans             |  2 |     0.3549 |         1.7332 |             37.57 |     2 | 223/27                     | ok                            |
+| KMeans             |  3 |     0.1639 |         1.7892 |             33.01 |     3 | 188/36/26                  | ok                            |
+| KMeans             |  4 |     0.1310 |         2.2692 |             29.56 |     4 | 36/64/26/124               | ok                            |
+| KMeans             |  5 |     0.1334 |         2.0742 |             27.30 |     5 | 118/35/69/22/6             | ok                            |
+| KMeans             |  6 |     0.1454 |         1.8706 |             25.64 |     6 | 5/36/6/61/18/124           | ok                            |
+| KMeans             |  7 |     0.1120 |         1.7681 |             24.44 |     7 | 5/47/67/36/20/74/1         | warning: singleton cluster(s) |
+| KMeans             |  8 |     0.1483 |         1.5932 |             23.81 |     8 | 121/17/36/25/41/4/5/1      | warning: singleton cluster(s) |
+| KMeans             |  9 |     0.1315 |         1.5484 |             22.55 |     9 | 69/60/20/50/4/35/1/1/10    | warning: singleton cluster(s) |
+| KMeans             | 10 |     0.1436 |         1.5648 |             22.87 |    10 | 10/66/65/17/1/40/10/5/31/5 | warning: singleton cluster(s) |
+| Agglomerative-Ward |  2 |     0.3789 |         1.8835 |             36.77 |     2 | 222/28                     | ok                            |
+| Agglomerative-Ward |  3 |     0.1137 |         2.3830 |             30.31 |     3 | 152/28/70                  | ok                            |
+| Agglomerative-Ward |  4 |     0.1081 |         2.3553 |             26.98 |     4 | 28/119/70/33               | ok                            |
+| Agglomerative-Ward |  5 |     0.1166 |         2.1865 |             24.97 |     5 | 22/119/70/33/6             | ok                            |
+| Agglomerative-Ward |  6 |     0.1229 |         1.9790 |             24.00 |     6 | 20/119/70/33/6/2           | ok                            |
+| Agglomerative-Ward |  7 |     0.1324 |         1.8074 |             23.30 |     7 | 119/6/70/33/16/2/4         | ok                            |
+| Agglomerative-Ward |  8 |     0.1499 |         1.7129 |             22.67 |     8 | 70/6/109/33/16/2/4/10      | ok                            |
+| Agglomerative-Ward |  9 |     0.1613 |         1.6556 |             22.35 |     9 | 6/60/109/33/16/2/4/10/10   | ok                            |
+| Agglomerative-Ward | 10 |     0.1633 |         1.4990 |             21.98 |    10 | 109/60/2/33/16/5/4/10/10/1 | warning: singleton cluster(s) |
+| GaussianMixture    |  2 |     0.3621 |         1.7609 |             37.47 |     2 | 27/223                     | ok                            |
+| GaussianMixture    |  3 |     0.1075 |         2.5067 |             30.53 |     3 | 92/27/131                  | ok                            |
+| GaussianMixture    |  4 |     0.0926 |         2.5426 |             23.13 |     4 | 26/26/67/131               | ok                            |
+| GaussianMixture    |  5 |     0.1050 |         2.2441 |             23.55 |     5 | 25/22/36/131/36            | ok                            |
+| GaussianMixture    |  6 |     0.1019 |         2.1027 |             23.55 |     6 | 26/109/6/36/52/21          | ok                            |
+| GaussianMixture    |  7 |     0.0996 |         2.1178 |             20.77 |     7 | 13/27/74/44/61/9/22        | ok                            |
+| GaussianMixture    |  8 |     0.1105 |         2.0332 |             21.82 |     8 | 58/19/35/21/35/10/6/66     | ok                            |
+| GaussianMixture    |  9 |     0.1163 |         2.0731 |             20.64 |     9 | 12/62/32/17/26/5/60/31/5   | ok                            |
+| GaussianMixture    | 10 |     0.1313 |         1.8567 |             21.23 |    10 | 5/58/6/22/36/10/4/56/18/35 | ok                            |
++--------------------+----+------------+----------------+-------------------+-------+----------------------------+-------------------------------+
+
+Best configuration per algorithm (highest silhouette):
+  KMeans                : K=2 (silhouette=0.3549, status=ok); best clean: K=2 (silhouette=0.3549)
+  Agglomerative-Ward    : K=2 (silhouette=0.3789, status=ok); best clean: K=2 (silhouette=0.3789)
+  GaussianMixture       : K=2 (silhouette=0.3621, status=ok); best clean: K=2 (silhouette=0.3621)
+
+Best overall silhouette across all tested configurations: Agglomerative-Ward K=2 (0.3789).
+
+==============================================================================
+5. STABILITY ANALYSIS (K-Means, K=5)
+==============================================================================
+Seeds tested: 30 (reference seed = 42); n_init=20.
+
++------+---------+------------+------------+----------------+--------+
+| Seed | Inertia | Silhouette | ARI vs ref | Cluster sizes  | Status |
++------+---------+------------+------------+----------------+--------+
+|   42 | 6592.45 |     0.1334 |     1.0000 | 118/35/69/22/6 | ok     |
+|    0 | 6647.10 |     0.1383 |     0.8919 | 35/5/121/22/67 | ok     |
+|    1 | 6583.65 |     0.1364 |     0.9179 | 36/122/5/22/65 | ok     |
+|    2 | 6667.50 |     0.1338 |     0.8934 | 26/121/35/1/67 | ok     |
+|    3 | 6590.94 |     0.1356 |     0.9466 | 65/122/35/22/6 | ok     |
+|    4 | 6582.85 |     0.1375 |     0.8711 | 62/23/124/5/36 | ok     |
+|    5 | 6594.55 |     0.1338 |     0.9235 | 35/6/71/21/117 | ok     |
+|    6 | 6621.29 |     0.1102 |     0.5783 | 35/92/94/6/23  | ok     |
+|    7 | 6583.09 |     0.1377 |     0.9158 | 66/35/22/122/5 | ok     |
+|    8 | 6583.04 |     0.1374 |     0.8563 | 66/121/35/5/23 | ok     |
+|    9 | 6680.54 |     0.0990 |     0.5093 | 70/47/36/71/26 | ok     |
+|   10 | 6582.58 |     0.1343 |     0.9181 | 69/35/23/118/5 | ok     |
+|   11 | 6581.54 |     0.1362 |     0.9185 | 23/35/67/120/5 | ok     |
+|   12 | 6624.64 |     0.1108 |     0.5783 | 93/22/94/35/6  | ok     |
+|   13 | 6589.35 |     0.1351 |     0.9236 | 35/23/120/6/66 | ok     |
+|   14 | 6581.54 |     0.1362 |     0.9185 | 23/67/35/5/120 | ok     |
+|   15 | 6589.29 |     0.1371 |     0.8758 | 124/61/23/36/6 | ok     |
+|   16 | 6582.92 |     0.1369 |     0.9416 | 122/22/5/35/66 | ok     |
+|   17 | 6642.06 |     0.1315 |     0.8882 | 35/68/2/119/26 | ok     |
+|   18 | 6582.23 |     0.1377 |     0.8592 | 5/23/61/125/36 | ok     |
+|   19 | 6592.43 |     0.1395 |     0.8474 | 5/68/35/21/121 | ok     |
+|   20 | 6623.73 |     0.1123 |     0.5643 | 95/94/35/21/5  | ok     |
+|   21 | 6679.68 |     0.1007 |     0.4987 | 48/65/36/76/25 | ok     |
+|   22 | 6677.48 |     0.1022 |     0.4926 | 73/36/70/46/25 | ok     |
+|   23 | 6582.58 |     0.1343 |     0.9181 | 69/118/5/23/35 | ok     |
+|   24 | 6591.31 |     0.1344 |     0.8666 | 6/118/22/69/35 | ok     |
+|   25 | 6586.52 |     0.1367 |     0.9194 | 121/5/35/68/21 | ok     |
+|   26 | 6582.23 |     0.1377 |     0.8592 | 36/61/125/23/5 | ok     |
+|   27 | 6581.61 |     0.1382 |     0.8711 | 62/36/124/23/5 | ok     |
+|   28 | 6590.76 |     0.1316 |     0.9626 | 115/23/71/35/6 | ok     |
++------+---------+------------+------------+----------------+--------+
+
+Stability summary:
+  Mean silhouette          : 0.1299 +/- 0.0124 (min 0.0990, max 0.1395)
+  Mean inertia             : 6605.72 +/- 32.92 (min 6581.54, max 6680.54)
+  ARI vs seed-42 reference : 0.8309 +/- 0.1515 (min 0.4926, max 1.0000)
+  Pairwise ARI             : 0.7878 (min 0.4759, max 1.0000)
+  Identical partitions     : 1/30 runs exactly reproduce the reference partition
+  Unique partitions        : 27
+
+Limitations of this stability test:
+  - It varies only K-Means initialization, not the data, features, PCA, or K.
+  - All runs use the same 250 repositories, so it does not measure sampling or temporal stability.
+  - High ARI means the optimizer is consistent; it does not prove the clusters are meaningful or well separated.
+  - Bootstrap or repeated held-out sampling would be needed to test data stability; that is not the same as seed stability.
+
+==============================================================================
+6. FINAL EVALUATION SUMMARY
+==============================================================================
+Dataset: 250 repositories, 27 PCA features, 41 pre-PCA features.
+PCA: 27 components, cumulative explained variance 0.9531.
+
+Deployed K=5 model (evaluated on the same 27-PC training data):
+  Silhouette       : 0.1334
+  Davies-Bouldin   : 2.0742
+  Calinski-Harabasz: 27.30
+  Cluster sizes    : 118/35/69/22/6
+
+Best K by metric:
+  Inertia (trivial)      : K=10
+  Silhouette             : K=2
+  Davies-Bouldin         : K=9
+  Calinski-Harabasz      : K=2
+
+K=5 ranks:
+  Silhouette       : 6 of 9
+  Davies-Bouldin   : 8 of 9
+  Calinski-Harabasz: 4 of 9
+
+Best algorithm/configuration by silhouette: Agglomerative-Ward K=2 (0.3789).
+
+K=5 seed stability:
+  Mean silhouette : 0.1299 +/- 0.0124
+  Mean inertia    : 6605.72 +/- 32.92
+  Mean ARI vs ref : 0.8309 +/- 0.1515
+  Identical runs  : 1/30
+
+Interpretation: The K=5 silhouette is weak by the common rule of thumb (< 0.25 generally indicates weak structure).
+Verdict: K=5 is not the best K on any of the three non-trivial metrics (silhouette, Davies-Bouldin, Calinski-Harabasz). The forced K=5 choice is not supported by the experimental evidence.
+
+Trade-off: the strongest K=2 solution separates a small high-activity group from the rest, while K=5 produces sizes 118/35/69/22/6. K=5 is more granular but has weaker separation; its smallest segment is correspondingly fragile.
+
+Evidence-quality notes: the checked-in features contain GitHub API page caps (contributors/releases/branches at 30), stars and watchers are identical, and date-derived features depend on when the pipeline was run. See the separate audit report for details.
+
+No production artifacts, API code, frontend code, or training code were modified by this evaluation.
+
+Results saved:
+  - ml/evaluation_results/k_selection.csv
+  - ml/evaluation_results/algorithm_comparison.csv
+  - ml/evaluation_results/stability_analysis.csv
+  - ml/evaluation_results/evaluation_results.json
+  - ml/evaluation_results/evaluation_results_20261206_122326.json
