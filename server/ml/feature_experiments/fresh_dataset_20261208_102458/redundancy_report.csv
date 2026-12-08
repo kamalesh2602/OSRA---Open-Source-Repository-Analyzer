@@ -1,0 +1,8 @@
+feature_a,feature_b,pearson,spearman,abs_max,relationship
+stars,watchers,1.0,1.0,1.0,exact duplicate
+stars,watchers_per_star,0.2614553699715662,1.0,1.0,deterministic monotone function of stars
+watchers,watchers_per_star,0.2614553699715662,1.0,1.0,strong correlation
+readme_size,documentation_score,1.0,1.0,1.0,exact linear duplicate (divide by 1024)
+days_since_last_update,update_recency_score,-0.4170029837389219,-1.0,1.0,monotone duplicate (1 / (x + 1))
+days_since_last_commit,commit_recency_score,-0.37175294839267176,-1.0,1.0,monotone duplicate (1 / (x + 1))
+releases,releases_per_year,0.5444893293279558,0.9825042196330708,0.9825042196330708,ratio derived from releases

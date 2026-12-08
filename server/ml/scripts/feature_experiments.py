@@ -19,6 +19,10 @@ baseline anchor and is never overwritten.
 Run from the ``server`` directory:
 
     python -m ml.scripts.feature_experiments
+    python -m ml.scripts.feature_experiments --input-dataset ml/data/processed/processed_dataset_fresh.csv
+
+An explicit input path defaults to an isolated timestamped fresh-data result
+directory; the legacy no-argument workflow retains its existing output location.
 
 Results are written to ``server/ml/feature_experiments/``.
 """
@@ -26,6 +30,7 @@ Results are written to ``server/ml/feature_experiments/``.
 from __future__ import annotations
 
 import json
+import argparse
 import sys
 import warnings
 from dataclasses import dataclass
@@ -46,6 +51,11 @@ from sklearn.metrics import (
     silhouette_score,
 )
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from ml.utils.feature_transformer import (
+    engineer_features,
+    resolve_reference_timestamp,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -344,18 +354,19 @@ def _sizes_text(sizes: list[int] | None) -> str:
 # ---------------------------------------------------------------------------
 # Data loading and engineering
 # ---------------------------------------------------------------------------
-def load_processed_dataset() -> pd.DataFrame:
-    if not PROCESSED_DATASET.exists():
+def load_processed_dataset(dataset_path: Path = PROCESSED_DATASET) -> pd.DataFrame:
+    dataset_path = dataset_path.resolve()
+    if not dataset_path.exists():
         raise ExperimentError(
-            f"Missing processed dataset: {_rel(PROCESSED_DATASET)}\n"
+            f"Missing processed dataset: {_rel(dataset_path)}\n"
             "Run the existing preprocessing stage first, or restore the "
             "checked-in dataset."
         )
     try:
-        frame = pd.read_csv(PROCESSED_DATASET)
+        frame = pd.read_csv(dataset_path)
     except Exception as exc:  # pragma: no cover - defensive
         raise ExperimentError(
-            f"Could not read {_rel(PROCESSED_DATASET)}: "
+            f"Could not read {_rel(dataset_path)}: "
             f"{type(exc).__name__}: {exc}"
         ) from exc
 
@@ -378,7 +389,7 @@ def load_processed_dataset() -> pd.DataFrame:
             + ", ".join(missing)
         )
     if frame.empty:
-        raise ExperimentError(f"Dataset is empty: {_rel(PROCESSED_DATASET)}")
+        raise ExperimentError(f"Dataset is empty: {_rel(dataset_path)}")
     if frame[["owner", "repository"]].duplicated().any():
         duplicates = int(frame[["owner", "repository"]].duplicated().sum())
         raise ExperimentError(
@@ -633,7 +644,7 @@ def build_data_quality_summary(df: pd.DataFrame) -> dict[str, Any]:
 
     return {
         "repositories": int(len(df)),
-        "missing_values": int(df.isna().sum().sum()),
+        "missing_values": int(df[RAW_NUMERIC].isna().sum().sum()),
         "duplicate_owner_repository": int(
             df.duplicated(subset=["owner", "repository"]).sum()
         ),
@@ -1105,7 +1116,14 @@ def evaluate_checked_in_baseline(
     matrix = frame.to_numpy(dtype=float)
     if not np.isfinite(matrix).all():
         return None
-    rows = evaluate_k_sweep(matrix, category_codes, "checked_in_baseline")
+    anchor_category_codes = (
+        category_codes
+        if len(category_codes) == len(matrix)
+        else np.zeros(len(matrix), dtype=int)
+    )
+    rows = evaluate_k_sweep(
+        matrix, anchor_category_codes, "checked_in_baseline"
+    )
     best_silhouette = best_row(rows, "silhouette", maximize=True)
     best_davies = best_row(rows, "davies_bouldin", maximize=False)
     best_calinski = best_row(rows, "calinski_harabasz", maximize=True)
@@ -1320,12 +1338,13 @@ def print_feature_audit(
     audit: pd.DataFrame,
     redundancy: pd.DataFrame,
     data_quality: dict[str, Any],
+    reference_date_text: str = REFERENCE_DATE_TEXT,
 ) -> None:
     print_header("2. FEATURE AUDIT")
     print(
-        f"Reference date: {REFERENCE_DATE_TEXT} (fixed snapshot anchor).\n"
-        "All engineered features are rebuilt from the checked-in processed "
-        "dataset. No production files are written.\n"
+        f"Reference date: {reference_date_text}.\n"
+        "Engineered features are rebuilt by the shared feature transformer. "
+        "No production files are written.\n"
     )
 
     top_skew = audit.dropna(subset=["skew"]).sort_values(
@@ -1725,7 +1744,8 @@ def print_category_diagnostics(
     print_header("9. CATEGORY DIAGNOSTICS (DESCRIPTIVE ONLY)")
     print(
         "The curated category column is not a model feature and is not "
-        "ground truth. It was used to build the\n250-repository sample and is "
+        f"ground truth. It was used to build the\n"
+        f"{data_quality['repositories']}-repository sample and is "
         "strongly correlated with popularity/activity. ARI/NMI below only "
         "describe\nhow closely a clustering happens to recover those sampling "
         "strata.\n"
@@ -1785,7 +1805,9 @@ def _print_crosstab(payload: dict[str, Any]) -> None:
 
 
 def print_recommendation(
-    recommendations: dict[str, Any], summaries: list[dict[str, Any]]
+    recommendations: dict[str, Any],
+    summaries: list[dict[str, Any]],
+    repository_count: int = 250,
 ) -> None:
     print_header("11. RECOMMENDATION AND TRADE-OFFS")
     by_variant = {summary["variant"]: summary for summary in summaries}
@@ -1831,10 +1853,10 @@ def print_recommendation(
         f" {recommendations['best_separation']}, not the K=5 winner."
         "\n  - Dropping capped features discards some community/release/branch "
         "signal; fix GitHub pagination before relying on those signals."
-        "\n  - The reference date is a fixed reconstruction anchor, not the "
-        "exact original pipeline timestamp."
+        "\n  - The reference date is resolved from snapshot_timestamp for fresh "
+        "datasets and from the legacy fixed anchor for older datasets."
         "\n  - This is still an in-sample evaluation: PCA and KMeans are fit on "
-        "all 250 repositories."
+        f"all {repository_count} repositories."
         "\n  - Categories are sampling strata, so category ARI is descriptive, "
         "not validation."
     )
@@ -1858,13 +1880,14 @@ def save_outputs(
     manifest_rows: list[dict[str, Any]],
     rankings: pd.DataFrame,
     crosstab_rows: list[dict[str, Any]],
+    output_dir: Path = RESULTS_DIR,
 ) -> list[Path]:
     written: list[Path] = []
     try:
-        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
 
         def write_csv(name: str, frame: pd.DataFrame) -> None:
-            path = RESULTS_DIR / name
+            path = output_dir / name
             frame.to_csv(path, index=False)
             written.append(path)
 
@@ -1880,13 +1903,13 @@ def save_outputs(
         write_csv("variant_rankings.csv", rankings)
         write_csv("category_crosstabs.csv", pd.DataFrame(crosstab_rows))
 
-        json_path = RESULTS_DIR / "experiment_results.json"
+        json_path = output_dir / "experiment_results.json"
         with open(json_path, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, default=_json_default)
         written.append(json_path)
 
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        timestamped = RESULTS_DIR / f"experiment_results_{timestamp}.json"
+        timestamped = output_dir / f"experiment_results_{timestamp}.json"
         with open(timestamped, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, default=_json_default)
         written.append(timestamped)
@@ -1907,6 +1930,34 @@ def save_outputs(
 # Main
 # ---------------------------------------------------------------------------
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run OSRA V0-V7 feature-engineering experiments."
+    )
+    parser.add_argument(
+        "--input-dataset",
+        "--input",
+        dest="input_dataset",
+        type=Path,
+        default=PROCESSED_DATASET,
+        help=(
+            "Processed dataset CSV. Defaults to "
+            "ml/data/processed/processed_dataset.csv."
+        ),
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Result directory. With --input-dataset, a timestamped fresh-data "
+            "subdirectory is used by default."
+        ),
+    )
+    args = parser.parse_args()
+
+    input_dataset = args.input_dataset.resolve()
+    explicit_fresh_input = input_dataset != PROCESSED_DATASET.resolve()
+
     print_header("OSRA FEATURE ENGINEERING AND DATA QUALITY EXPERIMENTS")
     print(
         "Read-only experiment. Production training code, model artifacts, API "
@@ -1916,15 +1967,58 @@ def main() -> int:
     print(f"pandas  : {pd.__version__}")
     print(f"numpy   : {np.__version__}")
     print(f"sklearn : {sklearn.__version__}")
-    print(f"Reference date: {REFERENCE_DATE_TEXT}")
+    print(f"Input dataset: {_rel(input_dataset)}")
 
     try:
-        processed = load_processed_dataset()
+        processed = load_processed_dataset(input_dataset)
     except ExperimentError as exc:
         print(f"\nERROR: {exc}")
         return 1
 
-    engineered = engineer_features_with_reference(processed, REFERENCE_DATE)
+    reference_date = resolve_reference_timestamp(processed)
+    reference_date_text = reference_date.isoformat()
+    engineered = engineer_features(processed, reference_timestamp=reference_date)
+
+    numeric_matrix = engineered[BASELINE_FEATURES]
+    if not np.isfinite(numeric_matrix.to_numpy(dtype=float)).all():
+        print("\nERROR: Engineered numeric feature matrix contains NaN or infinity.")
+        return 1
+
+    collection_metadata_present = [
+        column
+        for column in (
+            "snapshot_timestamp",
+            "collection_status",
+            "collection_error",
+            "contributors_status",
+            "releases_status",
+            "branches_status",
+            "readme_status",
+            "contributors_complete",
+            "releases_complete",
+            "branches_complete",
+            "readme_complete",
+            "contributors_pages",
+            "releases_pages",
+            "branches_pages",
+        )
+        if column in numeric_matrix.columns
+    ]
+    if collection_metadata_present:
+        print(
+            "\nERROR: Collection metadata entered the numeric feature matrix: "
+            + ", ".join(collection_metadata_present)
+        )
+        return 1
+
+    if args.output_dir is not None:
+        output_dir = args.output_dir.resolve()
+    elif explicit_fresh_input:
+        run_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        output_dir = RESULTS_DIR / f"fresh_dataset_{run_stamp}"
+    else:
+        output_dir = RESULTS_DIR
+
     language_matrix = build_language_matrix(engineered)
     category_values = processed["category"].astype("category")
     category_codes = category_values.cat.codes.to_numpy()
@@ -1934,7 +2028,7 @@ def main() -> int:
     data_quality = build_data_quality_summary(processed)
 
     print_header("1. DATASET AND REPRODUCIBILITY")
-    print(f"Processed dataset        : {_rel(PROCESSED_DATASET)}")
+    print(f"Processed dataset        : {_rel(input_dataset)}")
     print(f"Repositories             : {data_quality['repositories']}")
     print(
         "Baseline feature count   : "
@@ -1942,19 +2036,16 @@ def main() -> int:
         f"{language_matrix.shape[1]} language one-hots = "
         f"{len(BASELINE_FEATURES) + language_matrix.shape[1]}"
     )
-    print(f"Reference date           : {REFERENCE_DATE_TEXT}")
+    print(f"Reference date           : {reference_date_text}")
+    print(f"Numeric engineered matrix: {numeric_matrix.shape}")
     print(
-        "Reference-date note      : the checked-in snapshot's latest "
-        "updated_at is 2026-07-14 12:26:20 UTC;\n"
-        "                           the exact pipeline timestamp cannot be "
-        "recovered because age/recency\n"
-        "                           features are floored to whole days. This "
-        "fixed anchor makes the\n"
-        "                           experiment reproducible and reproduces "
-        "the checked-in PCs closely."
+        "Collection metadata excluded: "
+        f"{not bool(collection_metadata_present)}"
     )
 
-    print_feature_audit(audit, redundancy, data_quality)
+    print_feature_audit(
+        audit, redundancy, data_quality, reference_date_text
+    )
 
     results: list[dict[str, Any]] = []
     for variant in VARIANTS:
@@ -2046,7 +2137,7 @@ def main() -> int:
         elif reconstruction is not None:
             print(f"\nReconstruction comparison skipped: {reconstruction['reason']}")
 
-    print_recommendation(recommendations, summaries)
+    print_recommendation(recommendations, summaries, len(processed))
 
     # Strip internal frames before serialization.
     for result in results:
@@ -2103,6 +2194,8 @@ def main() -> int:
         "meta": {
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "script": _rel(Path(__file__).resolve()),
+            "input_dataset": _rel(input_dataset),
+            "output_dir": _rel(output_dir),
             "python": sys.version.split()[0],
             "pandas": pd.__version__,
             "numpy": np.__version__,
@@ -2110,7 +2203,12 @@ def main() -> int:
             "mode": "read-only feature-engineering experiments",
         },
         "configuration": {
-            "reference_date": REFERENCE_DATE_TEXT,
+            "reference_date": reference_date_text,
+            "reference_date_source": (
+                "snapshot_timestamp"
+                if "snapshot_timestamp" in processed.columns
+                else "default_legacy_anchor"
+            ),
             "k_range": list(K_RANGE),
             "random_state": RANDOM_STATE,
             "n_init": N_INIT,
@@ -2123,7 +2221,22 @@ def main() -> int:
                 "StandardScaler"
             ),
         },
-        "dataset": data_quality,
+        "dataset": {
+            **data_quality,
+            "snapshot_timestamps": (
+                sorted(
+                    str(value)
+                    for value in processed["snapshot_timestamp"].dropna().unique()
+                )
+                if "snapshot_timestamp" in processed.columns
+                else []
+            ),
+            "numeric_engineered_columns": int(numeric_matrix.shape[1]),
+            "numeric_feature_matrix_finite": bool(
+                np.isfinite(numeric_matrix.to_numpy(dtype=float)).all()
+            ),
+            "collection_metadata_in_feature_matrix": collection_metadata_present,
+        },
         "feature_audit": audit.to_dict(orient="records"),
         "redundancy_report": redundancy.to_dict(orient="records"),
         "variants": results,
@@ -2138,12 +2251,12 @@ def main() -> int:
         "checked_in_baseline": checked_in,
         "reconstruction_comparison": reconstruction,
         "limitations": [
-            "In-sample evaluation: PCA and KMeans are fit on all 250 rows; "
+            f"In-sample evaluation: PCA and KMeans are fit on all {len(processed)} rows; "
             "metrics are reported on those same rows.",
             "No train/test split or external validation dataset exists.",
             "K=5 stability varies KMeans initialization only, not data or time.",
-            "The reference date is a fixed reconstruction anchor inferred from "
-            "the checked-in snapshot, not the exact original pipeline timestamp.",
+            "The reference date comes from the dataset's snapshot_timestamp when "
+            "present; legacy datasets use the fixed reconstruction anchor.",
             "Contributors, releases, and branches are censored at 30 by the "
             "current GitHub API collection code.",
             "Curated categories are sampling strata, not ground-truth labels.",
@@ -2161,6 +2274,7 @@ def main() -> int:
         manifest_rows,
         rankings,
         crosstab_rows,
+        output_dir,
     )
     return 0
 

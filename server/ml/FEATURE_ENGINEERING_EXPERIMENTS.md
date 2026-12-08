@@ -12,6 +12,130 @@ The checked-in baseline is preserved and re-evaluated as an anchor.
 
 ---
 
+## 12. Fresh uncapped-dataset re-evaluation
+
+On 2026-12-08, V0-V7 were re-evaluated on
+`server/ml/data/processed/processed_dataset_fresh.csv` using the shared feature
+transformer and snapshot timestamp `2026-12-08T08:54:37.934183+00:00`.
+
+Run the experiment explicitly with:
+
+```powershell
+python -m ml.scripts.feature_experiments --input-dataset ml/data/processed/processed_dataset_fresh.csv
+```
+
+This creates an isolated directory under
+`server/ml/feature_experiments/fresh_dataset_<timestamp>/` and does not replace
+the previous experiment files.
+
+### 12.1 Data checks
+
+| Check | Result |
+|---|---:|
+| Repositories | 248 |
+| Processed columns | 40 |
+| Numeric/engineered features | 32 |
+| Plus language one-hots | 9 |
+| Total V0 features | 41 |
+| NaN in numeric raw/model features | 0 |
+| Infinite engineered values | 0 |
+| Duplicate owner/repository rows | 0 |
+| Collection metadata in matrix | 0 |
+
+The snapshot timestamp is used for repository age and recency features.
+Collection identifiers and metadata (`snapshot_timestamp`, collection status,
+page counts, and completeness columns) are excluded by the shared transformer.
+
+Heavy-tailed distributions remain present in stars, forks, subscribers,
+open issues, repository size, readme size, contributor/release/branch counts,
+and derived ratios. V2 and the capped/log variants apply log1p to qualifying
+features, while V3 and V6 retain no capped-related fields. The audit identified
+`stars`/`watchers` and `readme_size`/`documentation_score` as exact duplicates,
+`days_since_last_update`/`update_recency_score` and
+`days_since_last_commit`/`commit_recency_score` as monotone duplicates, and
+`disabled` as a constant column.
+
+### 12.2 V0-V7 at K=5
+
+| Variant | PCs | Silhouette | DB | CH | Cluster sizes | Stability mean ARI | Stability min ARI |
+|---|---:|---:|---:|---:|---|---:|---:|
+| V0 | 27 | 0.1786 | 1.5508 | 27.24 | 36/7/181/22/2 | 0.5603 | 0.4415 |
+| V1 | 25 | 0.0994 | 2.1840 | 25.57 | 20/75/54/95/4 | 0.7357 | 0.1763 |
+| V2 | 24 | 0.1426 | 1.9186 | 36.23 | 19/44/69/36/80 | 0.8961 | 0.7082 |
+| V3 | 23 | 0.1174 | 2.0697 | 28.45 | 90/35/97/5/21 | 0.6651 | 0.3784 |
+| V4 | 20 | 0.1267 | 2.1589 | 28.63 | 36/64/70/35/43 | 0.9608 | 0.6949 |
+| V5 | 21 | 0.1361 | 1.9817 | 36.07 | 69/43/64/36/36 | **0.9975** | **0.9769** |
+| V6 | 18 | **0.1590** | **1.8640** | **43.45** | **63/72/41/36/36** | 0.9908 | 0.9657 |
+| V7 | 17 | 0.1520 | 1.9969 | 35.09 | 70/64/36/43/35 | 0.9730 | 0.9497 |
+
+At K=2, V0 has the highest silhouette (0.4036) but splits 26/222, making that
+separation highly unbalanced. V3 also separates strongly (0.3714, 223/25).
+V6 has the strongest two-cluster CH (74.83), a 102/146 split, and higher
+log1p/comparative separation (silhouette 0.2141).
+
+### 12.3 Fresh baseline and V6 comparisons
+
+Fresh V0 differs materially from the previous 250-row baseline:
+
+| Metric | Old V0 | Fresh V0 |
+|---|---:|---:|
+| K=5 silhouette | 0.1333 | 0.1786 |
+| K=5 Davies-Bouldin | 2.0748 | 1.5508 |
+| K=5 Calinski-Harabasz | 27.29 | 27.24 |
+| K=5 sizes | 118/35/69/22/6 | 36/7/181/22/2 |
+| Stability mean ARI | 0.8330 | 0.5603 |
+
+The fresh V0's higher silhouette and DB score do not indicate more meaningful
+structure: its dominant K=5 cluster contains 181/248 repositories and seed
+stability is much poorer.
+
+| Metric | Old V6 | Fresh V6 |
+|---|---:|---:|
+| PCs | 18 | 18 |
+| Cumulative EVR | 0.9549 | 0.9564 |
+| K=5 silhouette | 0.1645 | 0.1590 |
+| K=5 Davies-Bouldin | 1.8995 | 1.8640 |
+| K=5 Calinski-Harabasz | 44.81 | 43.45 |
+| K=5 sizes | 43/70/64/36/37 | 63/72/41/36/36 |
+| Stability mean ARI | 0.9983 | 0.9908 |
+| Stability min ARI | 0.9873 | 0.9657 |
+
+V6 remains highly stable and has the best fresh-data K=5 silhouette, DB, and
+CH among the selected balanced variants. V5 is slightly more reproducible
+(mean ARI 0.9975 versus 0.9908), but V6 has better K=5 separation and a less
+skewed cluster-size distribution.
+
+### 12.4 Category diagnostics
+
+Categories are sampling strata, not ground truth. For the fresh data:
+
+| Variant | Category silhouette | K=5 ARI | K=5 NMI |
+|---|---:|---:|---:|
+| V0 | 0.0451 | 0.1893 | 0.5005 |
+| V1 | 0.0121 | 0.4078 | 0.5785 |
+| V2 | 0.0892 | 0.4753 | 0.6493 |
+| V3 | 0.0649 | 0.3926 | 0.6111 |
+| V4 | 0.0805 | 0.6018 | 0.7403 |
+| V5 | 0.0926 | 0.6080 | 0.7458 |
+| V6 | 0.1050 | 0.6268 | 0.7685 |
+| V7 | 0.0941 | 0.6018 | 0.7403 |
+
+V6 has the strongest category alignment, but category agreement is not used to
+rank variants as ground-truth quality. This alignment is also a caution:
+interpretability gains may partly reflect recovery of sampling strata.
+
+### 12.5 Recommendation
+
+**V6 remains the most promising K=5 variant for the fresh dataset**, based on
+the combined K=5 separation, cluster balance, stability, and equal-dimensional
+comparisons. It has 18 PCs and all five fresh-data clusters have at least 36
+repositories. V5 is the stability-first option with mean ARI 0.9975, and V7 is
+the simplest option with 17 PCs and still strong stability (0.9730), but both
+give less balanced or lower-separation K=5 results than V6.
+
+The 0.1590 fresh K=5 silhouette remains below a common 0.25 rule-of-thumb, so
+the clusters should be presented as in-sample segments rather than strong
+discovered ground-truth classes.
 ## 1. Purpose and scope
 
 The prior evaluation established that the deployed K=5 model has weak

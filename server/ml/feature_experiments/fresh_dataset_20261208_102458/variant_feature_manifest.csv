@@ -1,0 +1,329 @@
+variant,feature,action,reason
+V0_baseline,stars,retained,
+V0_baseline,forks,retained,
+V0_baseline,watchers,retained,
+V0_baseline,subscribers,retained,
+V0_baseline,open_issues,retained,
+V0_baseline,size,retained,
+V0_baseline,topics_count,retained,
+V0_baseline,contributors,retained,
+V0_baseline,releases,retained,
+V0_baseline,branches,retained,
+V0_baseline,readme_size,retained,
+V0_baseline,has_wiki,retained,
+V0_baseline,has_projects,retained,
+V0_baseline,has_issues,retained,
+V0_baseline,has_pages,retained,
+V0_baseline,archived,retained,
+V0_baseline,disabled,retained,
+V0_baseline,repository_age_days,retained,
+V0_baseline,days_since_last_update,retained,
+V0_baseline,days_since_last_commit,retained,
+V0_baseline,fork_star_ratio,retained,
+V0_baseline,stars_per_contributor,retained,
+V0_baseline,issues_per_star,retained,
+V0_baseline,documentation_score,retained,
+V0_baseline,stars_per_day,retained,
+V0_baseline,contributors_per_day,retained,
+V0_baseline,releases_per_year,retained,
+V0_baseline,commit_recency_score,retained,
+V0_baseline,update_recency_score,retained,
+V0_baseline,contributors_per_branch,retained,
+V0_baseline,watchers_per_star,retained,
+V0_baseline,subscribers_per_star,retained,
+V0_baseline,language_C,retained,language one-hot
+V0_baseline,language_C++,retained,language one-hot
+V0_baseline,language_Go,retained,language one-hot
+V0_baseline,language_Java,retained,language one-hot
+V0_baseline,language_JavaScript,retained,language one-hot
+V0_baseline,language_Other,retained,language one-hot
+V0_baseline,language_Python,retained,language one-hot
+V0_baseline,language_Rust,retained,language one-hot
+V0_baseline,language_TypeScript,retained,language one-hot
+V1_remove_redundant,stars,retained,
+V1_remove_redundant,forks,retained,
+V1_remove_redundant,watchers,dropped,redundant / constant
+V1_remove_redundant,subscribers,retained,
+V1_remove_redundant,open_issues,retained,
+V1_remove_redundant,size,retained,
+V1_remove_redundant,topics_count,retained,
+V1_remove_redundant,contributors,retained,
+V1_remove_redundant,releases,retained,
+V1_remove_redundant,branches,retained,
+V1_remove_redundant,readme_size,retained,
+V1_remove_redundant,has_wiki,retained,
+V1_remove_redundant,has_projects,retained,
+V1_remove_redundant,has_issues,retained,
+V1_remove_redundant,has_pages,retained,
+V1_remove_redundant,archived,retained,
+V1_remove_redundant,disabled,dropped,redundant / constant
+V1_remove_redundant,repository_age_days,retained,
+V1_remove_redundant,days_since_last_update,retained,
+V1_remove_redundant,days_since_last_commit,retained,
+V1_remove_redundant,fork_star_ratio,retained,
+V1_remove_redundant,stars_per_contributor,retained,
+V1_remove_redundant,issues_per_star,retained,
+V1_remove_redundant,documentation_score,dropped,redundant / constant
+V1_remove_redundant,stars_per_day,retained,
+V1_remove_redundant,contributors_per_day,retained,
+V1_remove_redundant,releases_per_year,retained,
+V1_remove_redundant,commit_recency_score,dropped,redundant / constant
+V1_remove_redundant,update_recency_score,dropped,redundant / constant
+V1_remove_redundant,contributors_per_branch,retained,
+V1_remove_redundant,watchers_per_star,dropped,redundant / constant
+V1_remove_redundant,subscribers_per_star,retained,
+V1_remove_redundant,language_C,retained,language one-hot
+V1_remove_redundant,language_C++,retained,language one-hot
+V1_remove_redundant,language_Go,retained,language one-hot
+V1_remove_redundant,language_Java,retained,language one-hot
+V1_remove_redundant,language_JavaScript,retained,language one-hot
+V1_remove_redundant,language_Other,retained,language one-hot
+V1_remove_redundant,language_Python,retained,language one-hot
+V1_remove_redundant,language_Rust,retained,language one-hot
+V1_remove_redundant,language_TypeScript,retained,language one-hot
+V2_log1p,stars,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,forks,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,watchers,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,subscribers,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,open_issues,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,size,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,topics_count,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,contributors,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,releases,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,branches,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,readme_size,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,has_wiki,retained,
+V2_log1p,has_projects,retained,
+V2_log1p,has_issues,retained,
+V2_log1p,has_pages,retained,
+V2_log1p,archived,retained,
+V2_log1p,disabled,retained,
+V2_log1p,repository_age_days,retained,
+V2_log1p,days_since_last_update,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,days_since_last_commit,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,fork_star_ratio,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,stars_per_contributor,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,issues_per_star,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,documentation_score,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,stars_per_day,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,contributors_per_day,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,releases_per_year,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,commit_recency_score,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,update_recency_score,retained,
+V2_log1p,contributors_per_branch,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,watchers_per_star,retained,
+V2_log1p,subscribers_per_star,retained + log1p,skewness > 1.0 and non-negative
+V2_log1p,language_C,retained,language one-hot
+V2_log1p,language_C++,retained,language one-hot
+V2_log1p,language_Go,retained,language one-hot
+V2_log1p,language_Java,retained,language one-hot
+V2_log1p,language_JavaScript,retained,language one-hot
+V2_log1p,language_Other,retained,language one-hot
+V2_log1p,language_Python,retained,language one-hot
+V2_log1p,language_Rust,retained,language one-hot
+V2_log1p,language_TypeScript,retained,language one-hot
+V3_drop_capped,stars,retained,
+V3_drop_capped,forks,retained,
+V3_drop_capped,watchers,retained,
+V3_drop_capped,subscribers,retained,
+V3_drop_capped,open_issues,retained,
+V3_drop_capped,size,retained,
+V3_drop_capped,topics_count,retained,
+V3_drop_capped,contributors,dropped,API-capped count
+V3_drop_capped,releases,dropped,API-capped count
+V3_drop_capped,branches,dropped,API-capped count
+V3_drop_capped,readme_size,retained,
+V3_drop_capped,has_wiki,retained,
+V3_drop_capped,has_projects,retained,
+V3_drop_capped,has_issues,retained,
+V3_drop_capped,has_pages,retained,
+V3_drop_capped,archived,retained,
+V3_drop_capped,disabled,retained,
+V3_drop_capped,repository_age_days,retained,
+V3_drop_capped,days_since_last_update,retained,
+V3_drop_capped,days_since_last_commit,retained,
+V3_drop_capped,fork_star_ratio,retained,
+V3_drop_capped,stars_per_contributor,dropped,derived from API-capped feature
+V3_drop_capped,issues_per_star,retained,
+V3_drop_capped,documentation_score,retained,
+V3_drop_capped,stars_per_day,retained,
+V3_drop_capped,contributors_per_day,dropped,derived from API-capped feature
+V3_drop_capped,releases_per_year,dropped,derived from API-capped feature
+V3_drop_capped,commit_recency_score,retained,
+V3_drop_capped,update_recency_score,retained,
+V3_drop_capped,contributors_per_branch,dropped,derived from API-capped feature
+V3_drop_capped,watchers_per_star,retained,
+V3_drop_capped,subscribers_per_star,retained,
+V3_drop_capped,language_C,retained,language one-hot
+V3_drop_capped,language_C++,retained,language one-hot
+V3_drop_capped,language_Go,retained,language one-hot
+V3_drop_capped,language_Java,retained,language one-hot
+V3_drop_capped,language_JavaScript,retained,language one-hot
+V3_drop_capped,language_Other,retained,language one-hot
+V3_drop_capped,language_Python,retained,language one-hot
+V3_drop_capped,language_Rust,retained,language one-hot
+V3_drop_capped,language_TypeScript,retained,language one-hot
+V4_all_fixes,stars,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,forks,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,watchers,dropped,redundant / constant
+V4_all_fixes,subscribers,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,open_issues,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,size,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,topics_count,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,contributors,dropped,API-capped count
+V4_all_fixes,releases,dropped,API-capped count
+V4_all_fixes,branches,dropped,API-capped count
+V4_all_fixes,readme_size,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,has_wiki,retained,
+V4_all_fixes,has_projects,retained,
+V4_all_fixes,has_issues,retained,
+V4_all_fixes,has_pages,retained,
+V4_all_fixes,archived,retained,
+V4_all_fixes,disabled,dropped,redundant / constant
+V4_all_fixes,repository_age_days,retained,
+V4_all_fixes,days_since_last_update,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,days_since_last_commit,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,fork_star_ratio,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,stars_per_contributor,dropped,derived from API-capped feature
+V4_all_fixes,issues_per_star,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,documentation_score,dropped,redundant / constant
+V4_all_fixes,stars_per_day,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,contributors_per_day,dropped,derived from API-capped feature
+V4_all_fixes,releases_per_year,dropped,derived from API-capped feature
+V4_all_fixes,commit_recency_score,dropped,redundant / constant
+V4_all_fixes,update_recency_score,dropped,redundant / constant
+V4_all_fixes,contributors_per_branch,dropped,derived from API-capped feature
+V4_all_fixes,watchers_per_star,dropped,redundant / constant
+V4_all_fixes,subscribers_per_star,retained + log1p,skewness > 1.0 and non-negative
+V4_all_fixes,language_C,retained,language one-hot
+V4_all_fixes,language_C++,retained,language one-hot
+V4_all_fixes,language_Go,retained,language one-hot
+V4_all_fixes,language_Java,retained,language one-hot
+V4_all_fixes,language_JavaScript,retained,language one-hot
+V4_all_fixes,language_Other,retained,language one-hot
+V4_all_fixes,language_Python,retained,language one-hot
+V4_all_fixes,language_Rust,retained,language one-hot
+V4_all_fixes,language_TypeScript,retained,language one-hot
+V5_drop_capped_log,stars,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,forks,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,watchers,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,subscribers,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,open_issues,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,size,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,topics_count,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,contributors,dropped,API-capped count
+V5_drop_capped_log,releases,dropped,API-capped count
+V5_drop_capped_log,branches,dropped,API-capped count
+V5_drop_capped_log,readme_size,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,has_wiki,retained,
+V5_drop_capped_log,has_projects,retained,
+V5_drop_capped_log,has_issues,retained,
+V5_drop_capped_log,has_pages,retained,
+V5_drop_capped_log,archived,retained,
+V5_drop_capped_log,disabled,retained,
+V5_drop_capped_log,repository_age_days,retained,
+V5_drop_capped_log,days_since_last_update,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,days_since_last_commit,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,fork_star_ratio,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,stars_per_contributor,dropped,derived from API-capped feature
+V5_drop_capped_log,issues_per_star,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,documentation_score,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,stars_per_day,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,contributors_per_day,dropped,derived from API-capped feature
+V5_drop_capped_log,releases_per_year,dropped,derived from API-capped feature
+V5_drop_capped_log,commit_recency_score,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,update_recency_score,retained,
+V5_drop_capped_log,contributors_per_branch,dropped,derived from API-capped feature
+V5_drop_capped_log,watchers_per_star,retained,
+V5_drop_capped_log,subscribers_per_star,retained + log1p,skewness > 1.0 and non-negative
+V5_drop_capped_log,language_C,retained,language one-hot
+V5_drop_capped_log,language_C++,retained,language one-hot
+V5_drop_capped_log,language_Go,retained,language one-hot
+V5_drop_capped_log,language_Java,retained,language one-hot
+V5_drop_capped_log,language_JavaScript,retained,language one-hot
+V5_drop_capped_log,language_Other,retained,language one-hot
+V5_drop_capped_log,language_Python,retained,language one-hot
+V5_drop_capped_log,language_Rust,retained,language one-hot
+V5_drop_capped_log,language_TypeScript,retained,language one-hot
+V6_selected,stars,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,forks,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,watchers,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,subscribers,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,open_issues,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,size,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,topics_count,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,contributors,dropped,API-capped count
+V6_selected,releases,dropped,API-capped count
+V6_selected,branches,dropped,API-capped count
+V6_selected,readme_size,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,has_wiki,retained,
+V6_selected,has_projects,retained,
+V6_selected,has_issues,dropped,near-constant binary
+V6_selected,has_pages,retained,
+V6_selected,archived,retained,
+V6_selected,disabled,retained,
+V6_selected,repository_age_days,retained,
+V6_selected,days_since_last_update,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,days_since_last_commit,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,fork_star_ratio,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,stars_per_contributor,dropped,derived from API-capped feature
+V6_selected,issues_per_star,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,documentation_score,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,stars_per_day,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,contributors_per_day,dropped,derived from API-capped feature
+V6_selected,releases_per_year,dropped,derived from API-capped feature
+V6_selected,commit_recency_score,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,update_recency_score,retained,
+V6_selected,contributors_per_branch,dropped,derived from API-capped feature
+V6_selected,watchers_per_star,retained,
+V6_selected,subscribers_per_star,retained + log1p,skewness > 1.0 and non-negative
+V6_selected,language_C,dropped,rare language category (<10 repositories)
+V6_selected,language_C++,dropped,rare language category (<10 repositories)
+V6_selected,language_Go,retained,language one-hot
+V6_selected,language_Java,retained,language one-hot
+V6_selected,language_JavaScript,retained,language one-hot
+V6_selected,language_Other,retained,language one-hot
+V6_selected,language_Python,retained,language one-hot
+V6_selected,language_Rust,dropped,rare language category (<10 repositories)
+V6_selected,language_TypeScript,retained,language one-hot
+V7_minimal_all_fixes,stars,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,forks,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,watchers,dropped,redundant / constant
+V7_minimal_all_fixes,subscribers,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,open_issues,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,size,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,topics_count,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,contributors,dropped,API-capped count
+V7_minimal_all_fixes,releases,dropped,API-capped count
+V7_minimal_all_fixes,branches,dropped,API-capped count
+V7_minimal_all_fixes,readme_size,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,has_wiki,retained,
+V7_minimal_all_fixes,has_projects,retained,
+V7_minimal_all_fixes,has_issues,dropped,near-constant binary
+V7_minimal_all_fixes,has_pages,retained,
+V7_minimal_all_fixes,archived,retained,
+V7_minimal_all_fixes,disabled,dropped,redundant / constant
+V7_minimal_all_fixes,repository_age_days,retained,
+V7_minimal_all_fixes,days_since_last_update,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,days_since_last_commit,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,fork_star_ratio,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,stars_per_contributor,dropped,derived from API-capped feature
+V7_minimal_all_fixes,issues_per_star,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,documentation_score,dropped,redundant / constant
+V7_minimal_all_fixes,stars_per_day,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,contributors_per_day,dropped,derived from API-capped feature
+V7_minimal_all_fixes,releases_per_year,dropped,derived from API-capped feature
+V7_minimal_all_fixes,commit_recency_score,dropped,redundant / constant
+V7_minimal_all_fixes,update_recency_score,dropped,redundant / constant
+V7_minimal_all_fixes,contributors_per_branch,dropped,derived from API-capped feature
+V7_minimal_all_fixes,watchers_per_star,dropped,redundant / constant
+V7_minimal_all_fixes,subscribers_per_star,retained + log1p,skewness > 1.0 and non-negative
+V7_minimal_all_fixes,language_C,dropped,rare language category (<10 repositories)
+V7_minimal_all_fixes,language_C++,dropped,rare language category (<10 repositories)
+V7_minimal_all_fixes,language_Go,retained,language one-hot
+V7_minimal_all_fixes,language_Java,retained,language one-hot
+V7_minimal_all_fixes,language_JavaScript,retained,language one-hot
+V7_minimal_all_fixes,language_Other,retained,language one-hot
+V7_minimal_all_fixes,language_Python,retained,language one-hot
+V7_minimal_all_fixes,language_Rust,dropped,rare language category (<10 repositories)
+V7_minimal_all_fixes,language_TypeScript,retained,language one-hot
