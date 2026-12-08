@@ -6,6 +6,7 @@ artifacts or checked-in datasets are touched.
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -278,6 +279,97 @@ def test_snapshot_timestamp_is_used_as_fixed_reference():
     assert engineered_legacy.iloc[0]["repository_age_days"] == (
         DEFAULT_REFERENCE_TIMESTAMP - pd.Timestamp("2020-01-01T00:00:00Z")
     ).days
+
+
+def test_future_timestamps_are_clamped_and_stay_finite():
+    # The collector's snapshot is taken between requests, so a repository can
+    # be pushed/updated a few seconds after it.  The resulting -1 day delta
+    # must clamp to zero instead of producing an infinite recency score.
+    df = pd.DataFrame(
+        [
+            base_row(
+                "future",
+                created_at="2024-01-02T00:00:00Z",
+                updated_at="2024-01-05T00:00:00Z",
+                pushed_at="2024-01-03T00:00:00Z",
+            )
+        ]
+    )
+    engineered = engineer_features(df)
+    row = engineered.iloc[0]
+
+    assert row["repository_age_days"] == 0
+    assert row["days_since_last_update"] == 0
+    assert row["days_since_last_commit"] == 0
+
+    # 0 days means "most recent", so both recency scores are 1 (finite).
+    assert row["commit_recency_score"] == 1
+    assert row["update_recency_score"] == 1
+    assert np.isfinite(row["commit_recency_score"])
+    assert np.isfinite(row["update_recency_score"])
+
+    model_frame = drop_non_feature_columns(engineered)
+    numeric = model_frame.select_dtypes(include=[np.number]).to_numpy(dtype=float)
+    assert np.isfinite(numeric).all()
+
+
+def test_past_timestamps_are_unchanged_by_clamping():
+    engineered = engineer_features(pd.DataFrame([base_row("past")]))
+    row = engineered.iloc[0]
+
+    assert row["repository_age_days"] == (
+        pd.Timestamp(SNAPSHOT) - pd.Timestamp("2020-01-01T00:00:00Z")
+    ).days
+    assert row["days_since_last_update"] == (
+        pd.Timestamp(SNAPSHOT) - pd.Timestamp("2023-12-31T00:00:00Z")
+    ).days
+    assert row["days_since_last_commit"] == (
+        pd.Timestamp(SNAPSHOT) - pd.Timestamp("2023-06-01T00:00:00Z")
+    ).days
+
+    assert row["commit_recency_score"] == 1 / (
+        row["days_since_last_commit"] + 1
+    )
+    assert row["update_recency_score"] == 1 / (
+        row["days_since_last_update"] + 1
+    )
+    assert np.isfinite(row["commit_recency_score"])
+    assert np.isfinite(row["update_recency_score"])
+
+
+def test_missing_timestamps_stay_missing_after_clamping():
+    engineered = engineer_features(
+        pd.DataFrame(
+            [
+                base_row(
+                    "no-dates",
+                    created_at=None,
+                    updated_at=None,
+                    pushed_at=None,
+                )
+            ]
+        )
+    )
+    row = engineered.iloc[0]
+
+    # Clamping must not turn a missing timestamp into zero.
+    for column in (
+        "repository_age_days",
+        "days_since_last_update",
+        "days_since_last_commit",
+    ):
+        assert pd.isna(row[column]), f"{column} imputed a missing timestamp"
+
+    # ...and recency/growth scores built on them stay missing, not infinite.
+    for column in (
+        "commit_recency_score",
+        "update_recency_score",
+        "stars_per_day",
+        "contributors_per_day",
+        "releases_per_year",
+    ):
+        assert pd.isna(row[column]), f"{column} used a missing timestamp"
+        assert not np.isinf(row[column]), f"{column} became infinite"
 
 
 def test_collection_metadata_never_enters_the_model_matrix():

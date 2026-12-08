@@ -126,17 +126,21 @@ def engineer_features(
 
     reference = resolve_reference_timestamp(df, reference_timestamp)
 
+    # Timestamps can be slightly later than the reference (the collector's
+    # snapshot is taken between requests), which would produce a -1 day delta
+    # and an infinite recency score.  Clamp at zero: "0 days ago" is the most
+    # recent a repository can be.  Missing timestamps stay NaN.
     df["repository_age_days"] = (
         reference - df["created_at"]
-    ).dt.days
+    ).dt.days.clip(lower=0)
 
     df["days_since_last_update"] = (
         reference - df["updated_at"]
-    ).dt.days
+    ).dt.days.clip(lower=0)
 
     df["days_since_last_commit"] = (
         reference - df["pushed_at"]
-    ).dt.days
+    ).dt.days.clip(lower=0)
 
     # -----------------------------
     # Ratio Features
