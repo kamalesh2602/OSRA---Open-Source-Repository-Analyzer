@@ -157,14 +157,16 @@ re-run feature engineering or retrain anything.
 ## 8. Compatibility and migration notes
 
 - The original 26 data columns keep their names, order, and types.
-- `preprocess.py` still reads `ml/data/raw/repository_dataset.csv` and calls
-  `fillna(0)` on `contributors`, `releases` and `readme_size`.  The fresh
-  collector writes `repository_dataset_fresh.csv`, so the next pipeline step
-  must be pointed at the new file explicitly.  The `fillna(0)` call is unsafe
-  for fresh data because an empty cell means "collection failed", not "zero".
-  Before feeding a fresh dataset into training, filter or explicitly impute
-  using the `_status` / `_complete` columns.  This caveat is intentionally
-  documented instead of changing the training pipeline.
+- `collect_data.py` writes `repository_dataset_fresh.csv`, so the next pipeline
+  step must be pointed at the new file explicitly.
+- `preprocess.py` detects the input format automatically:
+  - **Legacy** (no collection metadata): keeps the historical `fillna(0)`
+    behaviour.  Legacy zeros may include failed requests and are semantically
+    different from fresh-collector zeros.
+  - **Fresh** (has `collection_status` / `*_status` / `*_complete` /
+    `snapshot_timestamp`): applies the status-aware missing-data policy below.
+    A failed, forbidden, unauthorized, rate-limited or incomplete request is
+    written as `NaN`, never as `0`.
 - `predict.py` still imports the legacy helpers
   (`get_contributors`, `get_releases`, `get_branches`, `get_readme_size`,
   `extract_metadata`).  Those helpers keep their old integer return type, so
@@ -172,6 +174,64 @@ re-run feature engineering or retrain anything.
   dataset collector does not use them.
 - `extract_metadata()` adds collection columns only when the collector passes
   the new keyword arguments, so prediction rows keep their old shape.
+
+## 8.1 Status-aware preprocessing
+
+Run from `server/`:
+
+```powershell
+python -m ml.scripts.preprocess `
+  --input ml/data/raw/repository_dataset_fresh.csv `
+  --output ml/data/processed/processed_dataset_fresh.csv
+```
+
+Options:
+
+```text
+--input PATH                 raw dataset CSV
+--output PATH                processed destination CSV
+--overwrite                  allow replacing an existing output file
+--incomplete-policy exclude  drop rows with failed/incomplete API features (default)
+--incomplete-policy keep     retain those rows with NaN API-derived fields
+```
+
+Safety:
+
+- an existing output is never replaced unless `--overwrite` is passed;
+- `ml/data/raw/repository_dataset.csv` is always refused as an output path;
+- writes are atomic (`.tmp` then replace);
+- `snapshot_timestamp` and all collection status columns are preserved in the
+  processed CSV for auditability.
+
+### Missing-data policy
+
+| API-derived feature | Source subresource | Valid when | Otherwise |
+|---|---|---|---|
+| `contributors` | `contributors_status` + `contributors_complete` | `ok`/`empty` and complete | `NaN` |
+| `releases` | `releases_status` + `releases_complete` | `ok`/`empty` and complete | `NaN` |
+| `branches` | `branches_status` + `branches_complete` | `ok`/`empty` and complete | `NaN` |
+| `readme_size` | `readme_status` + `readme_complete` | `ok`/`empty` and complete | `NaN` |
+
+A numeric `0` is preserved only when the collector explicitly reported a
+genuine empty result.  Language and license keep their historical textual
+defaults (`Unknown`, `No License`); they are repository metadata, not API
+subresources.
+
+**Incomplete rows:** the default `exclude` policy drops rows whose collection
+is not complete or whose API-derived features cannot be trusted.  This keeps
+the feature matrix free of synthetic values.  `keep` is available for
+inspection; derived ratios then stay `NaN` and
+`feature_engineering.py` refuses to scale a matrix containing missing values.
+
+### Feature-engineering semantics
+
+- Collection status, completeness, page-count and snapshot columns never enter
+  the ML feature matrix.
+- Time-dependent features use `snapshot_timestamp` as a fixed reference.  If a
+  legacy processed dataset has no snapshot, they use the fixed anchor
+  `2026-07-14T13:00:00+00:00` (the same anchor as the feature experiments).
+- A derived ratio that depends on a missing API-derived value remains `NaN`;
+  it is never silently converted to zero.
 
 ## 9. Commands
 
@@ -195,6 +255,14 @@ Small live smoke test (5 repositories):
 python -m ml.scripts.collect_data --limit 5 --output ml/data/raw/repository_dataset_smoke.csv
 ```
 
+Preprocess a collected dataset without overwriting an existing processed file:
+
+```powershell
+python -m ml.scripts.preprocess `
+  --input ml/data/raw/repository_dataset_fresh.csv `
+  --output ml/data/processed/processed_dataset_fresh.csv
+```
+
 Useful options:
 
 ```text
@@ -211,10 +279,11 @@ Useful options:
 
 ## 10. Tests
 
-The tests use a fake `requests.Session`; they never call GitHub.
+The tests use a fake `requests.Session`; they never call GitHub.  Preprocessing
+and feature-engineering tests use synthetic in-memory dataframes.
 
 ```powershell
-python -m pytest ml/tests/test_collect_data.py -v
+python -m pytest ml/tests/test_collect_data.py ml/tests/test_preprocess.py -v
 ```
 
 Coverage includes:
@@ -230,7 +299,15 @@ Coverage includes:
 - response caching;
 - metadata column shape and backward compatibility;
 - end-to-end collection with a partial row and a repository failure;
-- refusal to overwrite the legacy dataset or any existing output.
+- refusal to overwrite the legacy dataset or any existing output;
+- genuine zero vs failed/forbidden/unauthorized/rate-limited/incomplete
+  API-derived features during preprocessing;
+- complete vs partial collection rows and both incomplete-row policies;
+- derived ratios staying `NaN` when their source value is missing;
+- snapshot timestamp handling and the fixed legacy reference anchor;
+- collection metadata being excluded from the ML feature matrix;
+- explicit preprocessing input/output paths and overwrite protection;
+- legacy `fillna(0)` behaviour remaining available for old datasets.
 
 ## 11. Remaining limitations
 
@@ -246,6 +323,22 @@ Coverage includes:
 - The collector cannot distinguish a genuine `404` for an endpoint that is
   disabled from a repository-level permission issue; both are recorded as
   `not_found` for that subresource.
-- The legacy `preprocess.py` still fills missing counts with zero.  A
-  status-aware preprocessing step is required before a fresh dataset is used
-  for feature engineering or training.
+- The default `exclude` preprocessing policy removes incomplete rows rather
+  than imputing them.  This is safe but can reduce the training set size after
+  a partial GitHub outage.
+- Legacy datasets without collection metadata still use `fillna(0)` for
+  backward compatibility.  Their zeros cannot be proven to be genuine, so
+  legacy and fresh feature semantics should not be mixed without recording the
+  source dataset.
+- The fixed feature-engineering reference timestamp is the collection snapshot
+  for fresh data and the `2026-07-14T13:00:00+00:00` reconstruction anchor for
+  legacy data.  Re-running feature engineering against a different snapshot
+  will legitimately shift age/recency features.
+- `engineer_features()` no longer reads wall-clock time.  Callers that need
+  live wall-clock recency (for example an interactive prediction row without
+  snapshot metadata) should pass an explicit current `reference_timestamp`;
+  otherwise the fixed anchor is used.  Dataset training therefore stays
+  reproducible, but live prediction recency semantics changed.
+- No live GitHub collection was performed as part of this preprocessing work.
+  The checked-in `repository_dataset_fresh.csv` still reflects the failed
+  401/unauthorized collection attempt and is not suitable for training.

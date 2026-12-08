@@ -4,7 +4,11 @@ import joblib
 import pandas as pd
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from ml.utils.feature_transformer import engineer_features
+from ml.utils.feature_transformer import (
+    drop_non_feature_columns,
+    engineer_features,
+    resolve_reference_timestamp,
+)
 from sklearn.decomposition import PCA
 
 # ---------------------------------------------------
@@ -51,7 +55,13 @@ def feature_engineering():
     # ---------------------------------------------------
     # Apply Feature Engineering
     # ---------------------------------------------------
-    df = engineer_features(df)
+    # Use the collection snapshot (or the fixed legacy anchor) instead of the
+    # current system time so the feature matrix is reproducible.
+    reference_timestamp = resolve_reference_timestamp(df)
+    df = engineer_features(
+        df,
+        reference_timestamp=reference_timestamp,
+    )
 
     # ---------------------------------------------------
     # Encode ONLY Language
@@ -75,19 +85,20 @@ def feature_engineering():
     # ---------------------------------------------------
     # Drop Unused Columns
     # ---------------------------------------------------
-    df = df.drop(
-        columns=[
-            "owner",
-            "repository",
-            "category",
-            "language",
-            "license",
-            "created_at",
-            "updated_at",
-            "pushed_at",
-            "default_branch",
-        ]
+    # Includes collection status/completeness/page columns and the snapshot
+    # timestamp.  They are audit metadata, never model features.
+    df = drop_non_feature_columns(df)
+
+    missing_columns = sorted(
+        df.columns[df.isna().any()].tolist()
     )
+    if missing_columns:
+        raise ValueError(
+            "Feature matrix contains missing values in: "
+            + ", ".join(missing_columns)
+            + "\nRun preprocessing with --incomplete-policy exclude so failed "
+            "or incomplete API requests are not treated as zero."
+        )
 
     # ---------------------------------------------------
     # Merge Encoded Features
