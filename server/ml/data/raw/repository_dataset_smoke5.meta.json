@@ -1,0 +1,54 @@
+{
+  "collector_version": "2.0",
+  "snapshot_timestamp": "2026-12-08T08:50:50.513839+00:00",
+  "input_file": "D:\\Kamalesh_projects\\OSRA---Open-Source-Repository-Analyzer-\\server\\ml\\data\\raw\\repositories.csv",
+  "output_file": "ml\\data\\raw\\repository_dataset_smoke5.csv",
+  "requested_repositories": 5,
+  "collected_repositories": 5,
+  "failed_repositories": [],
+  "collection_status_counts": {
+    "empty": 5,
+    "ok": 15
+  },
+  "collection_error_counts": {},
+  "rows_by_collection_status": {
+    "complete": 5
+  },
+  "subresource_status_counts": {
+    "contributors": {
+      "ok": 5
+    },
+    "releases": {
+      "empty": 5
+    },
+    "branches": {
+      "ok": 5
+    },
+    "readme": {
+      "ok": 5
+    }
+  },
+  "config": {
+    "per_page": 100,
+    "max_pages": 100,
+    "max_retries": 4,
+    "timeout_seconds": 20.0,
+    "authenticated": true
+  },
+  "features_affected_by_accurate_counts": {
+    "contributors": [
+      "stars_per_contributor",
+      "contributors_per_day"
+    ],
+    "releases": [
+      "releases_per_year"
+    ],
+    "branches": [
+      "contributors_per_branch"
+    ],
+    "readme_size": [
+      "documentation_score"
+    ]
+  },
+  "count_semantics": "contributors/releases/branches/readme_size are written as empty (NaN) when the request did not complete; a numeric 0 means a genuine empty result."
+}
