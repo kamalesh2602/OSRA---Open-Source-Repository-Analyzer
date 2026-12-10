@@ -1,0 +1,144 @@
+================================================================================================
+OSRA FRESH-DATASET CLUSTER PROFILING (V5 vs V6)
+Read-only analysis; no datasets, model artifacts, or production code modified.
+================================================================================================
+Python  : 3.14.5
+pandas  : 3.0.3
+numpy   : 2.5.1
+sklearn : 1.9.0
+Input   : D:\Kamalesh_projects\OSRA---Open-Source-Repository-Analyzer-\server\ml\data\processed\processed_dataset_fresh.csv
+Results : D:\Kamalesh_projects\OSRA---Open-Source-Repository-Analyzer-\server\ml\feature_experiments\fresh_dataset_20261208_102458
+Reference timestamp: 2026-12-08T08:54:37.934183+00:00
+Repositories       : 248
+
+Data checks:
+  repositories                          : 248
+  baseline_feature_count                : 32
+  language_one_hot_count                : 9
+  total_v0_features                     : 41
+  nan_in_baseline                       : 0
+  inf_in_baseline                       : 0
+  duplicate_owner_repository            : 0
+  collection_metadata_in_engineered     : ['snapshot_timestamp', 'collection_status', 'collection_error', 'contributors_status', 'releases_status', 'branches_status', 'readme_status', 'contributors_complete', 'releases_complete', 'branches_complete', 'readme_complete', 'contributors_pages', 'releases_pages', 'branches_pages']
+
+V5_drop_capped_log: 34 input features -> 21 PCs, cumulative EVR 0.9542
+  log1p columns (16): stars, forks, watchers, subscribers, open_issues, size, topics_count, readme_size, days_since_last_update, days_since_last_commit, fork_star_ratio, issues_per_star, documentation_score, stars_per_day, commit_recency_score, subscribers_per_star
+
+V6_selected: 30 input features -> 18 PCs, cumulative EVR 0.9564
+  log1p columns (16): stars, forks, watchers, subscribers, open_issues, size, topics_count, readme_size, days_since_last_update, days_since_last_commit, fork_star_ratio, issues_per_star, documentation_score, stars_per_day, commit_recency_score, subscribers_per_star
+
+Evaluating V5_drop_capped_log for K=2..10 ...
+  K= 2 sil=0.1978 DB=1.8515 CH=64.19 sizes=144/104 stabARI=0.9925
+  K= 3 sil=0.1634 DB=1.9862 CH=45.97 sizes=138/36/74 stabARI=0.9592
+  K= 4 sil=0.1557 DB=2.1030 CH=40.64 sizes=98/36/44/70 stabARI=0.9830
+  K= 5 sil=0.1361 DB=1.9817 CH=36.07 sizes=69/43/64/36/36 stabARI=0.9975
+  K= 6 sil=0.1441 DB=1.7947 CH=32.45 sizes=69/61/36/6/36/40 stabARI=0.9109
+  K= 7 sil=0.1549 DB=1.8346 CH=30.33 sizes=35/60/36/26/28/57/6 stabARI=0.8633
+  K= 8 sil=0.1690 DB=1.6203 CH=28.81 sizes=6/35/34/61/63/34/5/10 stabARI=0.8076
+  K= 9 sil=0.1486 DB=1.8221 CH=26.50 sizes=5/20/36/32/30/60/6/35/24 stabARI=0.7477
+  K=10 sil=0.1583 DB=1.7730 CH=25.90 sizes=25/40/34/32/29/54/13/10/5/6 stabARI=0.6517
+
+Evaluating V6_selected for K=2..10 ...
+  K= 2 sil=0.2141 DB=1.7189 CH=74.83 sizes=102/146 stabARI=0.9360
+  K= 3 sil=0.1683 DB=1.8074 CH=54.30 sizes=36/138/74 stabARI=0.9993
+  K= 4 sil=0.1697 DB=1.9425 CH=48.68 sizes=36/43/99/70 stabARI=0.9931
+  K= 5 sil=0.1590 DB=1.8640 CH=43.45 sizes=63/72/41/36/36 stabARI=0.9908
+  K= 6 sil=0.1717 DB=1.7237 CH=39.53 sizes=70/35/35/36/62/10 stabARI=0.9512
+  K= 7 sil=0.1740 DB=1.8318 CH=36.67 sizes=32/26/35/59/35/10/51 stabARI=0.8902
+  K= 8 sil=0.1557 DB=1.7487 CH=33.27 sizes=39/59/25/33/35/18/10/29 stabARI=0.7616
+  K= 9 sil=0.1582 DB=1.7592 CH=31.25 sizes=28/18/53/35/40/22/18/10/24 stabARI=0.6816
+  K=10 sil=0.1538 DB=1.7752 CH=29.78 sizes=31/27/21/19/37/35/10/7/18/43 stabARI=0.6802
+
+Cross-check vs saved k_selection_by_variant.csv: EXACT MATCH
+Cross-check vs saved stability_by_variant.csv (K=5): EXACT MATCH
+
+================================================================================================
+MODEL SELECTION: V5 vs V6 across K
+================================================================================================
+           variant  k  silhouette  davies_bouldin  calinski_harabasz           cluster_sizes_text  min_cluster_size  largest_cluster_share  stability_mean_ari  stability_min_ari  ari_v5_vs_v6  practical_balanced
+V5_drop_capped_log  2      0.1978          1.8515            64.1940                      144/104               104                 0.5806              0.9925             0.9839        0.9679               False
+       V6_selected  2      0.2141          1.7189            74.8344                      102/146               102                 0.5887              0.9360             0.8744        0.9679               False
+V5_drop_capped_log  3      0.1634          1.9862            45.9680                    138/36/74                36                 0.5565              0.9592             0.4361        1.0000               False
+       V6_selected  3      0.1683          1.8074            54.2984                    36/138/74                36                 0.5565              0.9993             0.9927        1.0000               False
+V5_drop_capped_log  4      0.1557          2.1030            40.6411                  98/36/44/70                36                 0.3952              0.9830             0.9496        0.9887                True
+       V6_selected  4      0.1697          1.9425            48.6765                  36/43/99/70                36                 0.3992              0.9931             0.9643        0.9887                True
+V5_drop_capped_log  5      0.1361          1.9817            36.0676               69/43/64/36/36                36                 0.2782              0.9975             0.9769        0.9657                True
+       V6_selected  5      0.1590          1.8640            43.4477               63/72/41/36/36                36                 0.2903              0.9908             0.9657        0.9657                True
+V5_drop_capped_log  6      0.1441          1.7947            32.4523             69/61/36/6/36/40                 6                 0.2782              0.9109             0.7717        0.9015               False
+       V6_selected  6      0.1717          1.7237            39.5302            70/35/35/36/62/10                10                 0.2823              0.9512             0.8111        0.9015               False
+V5_drop_capped_log  7      0.1549          1.8346            30.3342          35/60/36/26/28/57/6                 6                 0.2419              0.8633             0.7536        0.8362               False
+       V6_selected  7      0.1740          1.8318            36.6694         32/26/35/59/35/10/51                10                 0.2379              0.8902             0.7723        0.8362               False
+V5_drop_capped_log  8      0.1690          1.6203            28.8100        6/35/34/61/63/34/5/10                 5                 0.2540              0.8076             0.6720        0.6944               False
+       V6_selected  8      0.1557          1.7487            33.2651      39/59/25/33/35/18/10/29                10                 0.2379              0.7616             0.6354        0.6944               False
+V5_drop_capped_log  9      0.1486          1.8221            26.5043     5/20/36/32/30/60/6/35/24                 5                 0.2419              0.7477             0.5653        0.7571               False
+       V6_selected  9      0.1582          1.7592            31.2528   28/18/53/35/40/22/18/10/24                10                 0.2137              0.6816             0.5848        0.7571               False
+V5_drop_capped_log 10      0.1583          1.7730            25.9013  25/40/34/32/29/54/13/10/5/6                 5                 0.2177              0.6517             0.4796        0.5447               False
+       V6_selected 10      0.1538          1.7752            29.7777 31/27/21/19/37/35/10/7/18/43                 7                 0.1734              0.6802             0.5615        0.5447               False
+
+================================================================================================
+K=5 CLUSTER PROFILES (medians; original features)
+================================================================================================
+
+V6_selected (K=5)
+cl    n cat                st     stars     forks  contribu  releases  branches  open_iss      size  readme_s  days_sin  days_sin
+ 2   41 Enterprise       0.54    201446     16085       317        17        22       194     64984     13325         0         0
+ 3   36 Archived         0.94     35750      6202        90        15         8        74     17545      7456         0       765
+ 0   63 Dormant          0.63     12218      2403        14         0         1        38      8139      8326         0      1937
+ 1   72 SmallActive      0.54       500        40         2         0         2         3      3401      6016         4       172
+ 4   36 Hobby            0.97        50        13         1         0         1         2       238      1447       313      3356
+
+V5_drop_capped_log (K=5)
+cl    n cat                st     stars     forks  contribu  releases  branches  open_iss      size  readme_s  days_sin  days_sin
+ 1   43 Enterprise       0.51    196768     15069       313        17        22       190     76449     12383         0         0
+ 4   36 Archived         0.94     35750      6202        90        15         8        74     17545      7456         0       765
+ 2   64 Dormant          0.62     12021      2402        14         0         2        37      8014      8424         0      1933
+ 0   69 SmallActive      0.52       500        24         2         0         2         3      2964      5863         4       175
+ 3   36 Hobby            0.97        50        13         1         0         1         2       238      1447       313      3356
+
+================================================================================================
+TOP DISTINGUISHING FEATURES PER CLUSTER
+================================================================================================
+
+V6_selected K=5
+  cluster  0: subscribers(+4.2), days_since_last_commit(+2.3), forks(+1.6), open_issues(+1.2)
+  cluster  1: stars(-4.3), forks(-4.3), repository_age_days(-2.5), open_issues(-2.1)
+  cluster  2: days_since_last_commit(-8.6), subscribers(+5.7), contributors(+4.9), forks(+4.3)
+  cluster  3: releases(+4.0), contributors(+3.0), forks(+3.0), open_issues(+2.1)
+  cluster  4: stars(-7.6), days_since_last_update(+7.3), forks(-5.8), size(-4.9)
+
+V5_drop_capped_log K=5
+  cluster  0: forks(-5.0), stars(-4.3), repository_age_days(-2.5), open_issues(-2.1)
+  cluster  1: days_since_last_commit(-8.6), subscribers(+5.5), contributors(+4.8), stars(+4.3)
+  cluster  2: subscribers(+4.2), days_since_last_commit(+2.3), forks(+1.6), open_issues(+1.1)
+  cluster  3: stars(-7.6), days_since_last_update(+7.3), forks(-5.8), size(-4.9)
+  cluster  4: releases(+4.0), contributors(+3.0), forks(+3.0), open_issues(+2.1)
+
+V6_selected K=2
+  cluster  0: stars(-6.6), forks(-5.4), days_since_last_update(+3.2), size(-2.7)
+  cluster  1: subscribers(+3.4), contributors(+2.0), open_issues(+2.0), forks(+1.9)
+
+V6_selected K=4
+  cluster  0: stars(-7.6), days_since_last_update(+7.3), forks(-5.8), size(-4.9)
+  cluster  1: days_since_last_commit(-8.6), contributors(+4.8), releases(+4.2), subscribers(+4.1)
+  cluster  2: subscribers(+3.4), days_since_last_commit(+1.7), forks(+1.7), open_issues(+1.4)
+  cluster  3: forks(-4.6), stars(-4.3), repository_age_days(-2.5), open_issues(-2.1)
+
+V6_selected K=6
+  cluster  0: stars(-4.3), forks(-4.1), repository_age_days(-2.5), open_issues(-2.1)
+  cluster  1: releases(+3.9), contributors(+2.9), forks(+2.8), open_issues(+2.0)
+  cluster  2: stars(-7.6), days_since_last_update(+7.3), forks(-5.8), size(-4.8)
+  cluster  3: days_since_last_commit(-8.6), subscribers(+6.1), forks(+5.2), contributors(+5.0)
+  cluster  4: subscribers(+4.2), days_since_last_commit(+2.3), forks(+1.6), open_issues(+1.1)
+  cluster  5: days_since_last_commit(-5.6), releases(+5.0), branches(+3.5), releases_per_year(+2.9)
+
+================================================================================================
+VERIFICATION
+================================================================================================
+{
+  "checked": true,
+  "k_metrics_match_saved": true,
+  "mismatches": [],
+  "k5_stability_matches_saved": true
+}
+
+Outputs written to: D:\Kamalesh_projects\OSRA---Open-Source-Repository-Analyzer-\server\ml\cluster_profiling_fresh

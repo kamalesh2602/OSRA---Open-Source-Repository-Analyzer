@@ -1,0 +1,150 @@
+{
+  "generated_at_utc": "2026-12-10T09:57:31.471914+00:00",
+  "script": "D:\\Kamalesh_projects\\OSRA---Open-Source-Repository-Analyzer-\\server\\ml\\scripts\\cluster_profiling_fresh.py",
+  "input_dataset": "D:\\Kamalesh_projects\\OSRA---Open-Source-Repository-Analyzer-\\server\\ml\\data\\processed\\processed_dataset_fresh.csv",
+  "experiment_dir": "D:\\Kamalesh_projects\\OSRA---Open-Source-Repository-Analyzer-\\server\\ml\\feature_experiments\\fresh_dataset_20261208_102458",
+  "output_dir": "D:\\Kamalesh_projects\\OSRA---Open-Source-Repository-Analyzer-\\server\\ml\\cluster_profiling_fresh",
+  "python": "3.14.5",
+  "pandas": "3.0.3",
+  "numpy": "2.5.1",
+  "sklearn": "1.9.0",
+  "reference_timestamp": "2026-12-08T08:54:37.934183+00:00",
+  "data_checks": {
+    "repositories": 248,
+    "baseline_feature_count": 32,
+    "language_one_hot_count": 9,
+    "total_v0_features": 41,
+    "nan_in_baseline": 0,
+    "inf_in_baseline": 0,
+    "duplicate_owner_repository": 0,
+    "collection_metadata_in_engineered": [
+      "snapshot_timestamp",
+      "collection_status",
+      "collection_error",
+      "contributors_status",
+      "releases_status",
+      "branches_status",
+      "readme_status",
+      "contributors_complete",
+      "releases_complete",
+      "branches_complete",
+      "readme_complete",
+      "contributors_pages",
+      "releases_pages",
+      "branches_pages"
+    ]
+  },
+  "verification": {
+    "checked": true,
+    "k_metrics_match_saved": true,
+    "mismatches": [],
+    "k5_stability_matches_saved": true
+  },
+  "variants": {
+    "V5_drop_capped_log": {
+      "pca_components": 21,
+      "pca_explained_variance": 0.9542120560667888,
+      "n_input_features": 34,
+      "log1p_columns": [
+        "stars",
+        "forks",
+        "watchers",
+        "subscribers",
+        "open_issues",
+        "size",
+        "topics_count",
+        "readme_size",
+        "days_since_last_update",
+        "days_since_last_commit",
+        "fork_star_ratio",
+        "issues_per_star",
+        "documentation_score",
+        "stars_per_day",
+        "commit_recency_score",
+        "subscribers_per_star"
+      ]
+    },
+    "V6_selected": {
+      "pca_components": 18,
+      "pca_explained_variance": 0.9564258764158031,
+      "n_input_features": 30,
+      "log1p_columns": [
+        "stars",
+        "forks",
+        "watchers",
+        "subscribers",
+        "open_issues",
+        "size",
+        "topics_count",
+        "readme_size",
+        "days_since_last_update",
+        "days_since_last_commit",
+        "fork_star_ratio",
+        "issues_per_star",
+        "documentation_score",
+        "stars_per_day",
+        "commit_recency_score",
+        "subscribers_per_star"
+      ]
+    }
+  },
+  "profile_configs": [
+    {
+      "variant": "V6_selected",
+      "k": 5
+    },
+    {
+      "variant": "V5_drop_capped_log",
+      "k": 5
+    },
+    {
+      "variant": "V6_selected",
+      "k": 2
+    },
+    {
+      "variant": "V6_selected",
+      "k": 4
+    },
+    {
+      "variant": "V6_selected",
+      "k": 6
+    }
+  ],
+  "stability_seeds": [
+    42,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "notes": [
+    "KMeans random_state=42, n_init=20; PCA n_components=0.95.",
+    "Categories are sampling strata, not ground-truth labels.",
+    "Metrics are in-sample; stability varies initialization only."
+  ]
+}

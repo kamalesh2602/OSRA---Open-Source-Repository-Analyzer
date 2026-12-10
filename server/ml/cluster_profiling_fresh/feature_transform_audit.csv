@@ -1,0 +1,83 @@
+variant,feature,action,raw_min,raw_max,raw_skew,raw_median
+V5_drop_capped_log,stars,log1p + standardize,48.0,568037.0,3.2127238064646315,10039.5
+V5_drop_capped_log,forks,log1p + standardize,0.0,85361.0,3.3310139621958013,798.0
+V5_drop_capped_log,watchers,log1p + standardize,48.0,568037.0,3.2127238064646315,10039.5
+V5_drop_capped_log,subscribers,log1p + standardize,0.0,9784.0,3.3937104192251497,22.5
+V5_drop_capped_log,open_issues,log1p + standardize,0.0,54556.0,13.25839885370241,16.5
+V5_drop_capped_log,size,log1p + standardize,1.0,21952570.0,11.524907382297155,7203.0
+V5_drop_capped_log,topics_count,log1p + standardize,0.0,20.0,1.2526836594051356,3.0
+V5_drop_capped_log,contributors,dropped,0.0,471.0,1.833513234579342,10.0
+V5_drop_capped_log,releases,dropped,0.0,1111.0,6.060094509005188,0.0
+V5_drop_capped_log,branches,dropped,1.0,5276.0,7.894386723820989,2.0
+V5_drop_capped_log,readme_size,log1p + standardize,0.0,454225.0,5.808723525961343,6207.0
+V5_drop_capped_log,has_wiki,standardize,0.0,1.0,,1.0
+V5_drop_capped_log,has_projects,standardize,0.0,1.0,,1.0
+V5_drop_capped_log,has_issues,standardize,0.0,1.0,,1.0
+V5_drop_capped_log,has_pages,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,archived,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,disabled,standardize,0.0,0.0,,0.0
+V5_drop_capped_log,repository_age_days,standardize,186.0,6403.0,-0.2046003439054107,3394.0
+V5_drop_capped_log,days_since_last_update,log1p + standardize,0.0,1788.0,4.250448948923556,1.0
+V5_drop_capped_log,days_since_last_commit,log1p + standardize,0.0,5452.0,1.3385537836577546,399.5
+V5_drop_capped_log,fork_star_ratio,log1p + standardize,0.0,1.6767676767676767,3.3830616214803295,0.1444924409580595
+V5_drop_capped_log,stars_per_contributor,dropped,1.7241379310344827,18747.5,4.306780497259387,170.96994535519127
+V5_drop_capped_log,issues_per_star,log1p + standardize,0.0,0.3713733075435203,3.5842584606257772,0.004409455551755231
+V5_drop_capped_log,documentation_score,log1p + standardize,0.0,443.5791015625,5.808723525961343,6.0615234375
+V5_drop_capped_log,stars_per_day,log1p + standardize,0.008944870390653524,1044.4327176781003,7.499932176968803,2.611455929605202
+V5_drop_capped_log,contributors_per_day,dropped,0.0,2.0044642857142856,8.238272517172408,0.004667192216332839
+V5_drop_capped_log,releases_per_year,dropped,0.0,770.7366071428571,10.217490081985922,0.0
+V5_drop_capped_log,commit_recency_score,log1p + standardize,0.00018338529249954154,1.0,2.094574584892887,0.002499719132681721
+V5_drop_capped_log,update_recency_score,standardize,0.0005589714924538849,1.0,-0.21558354392170745,0.5
+V5_drop_capped_log,contributors_per_branch,dropped,0.0,208.0,4.676813858948983,1.5
+V5_drop_capped_log,watchers_per_star,standardize,0.9795918367346939,0.999998239554396,-1.4596435908428915,0.9999004033364808
+V5_drop_capped_log,subscribers_per_star,log1p + standardize,0.0,1.0784313725490196,7.15482291964206,0.019782413023911087
+V5_drop_capped_log,language_C,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_C++,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_Go,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_Java,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_JavaScript,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_Other,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_Python,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_Rust,standardize,0.0,1.0,,0.0
+V5_drop_capped_log,language_TypeScript,standardize,0.0,1.0,,0.0
+V6_selected,stars,log1p + standardize,48.0,568037.0,3.2127238064646315,10039.5
+V6_selected,forks,log1p + standardize,0.0,85361.0,3.3310139621958013,798.0
+V6_selected,watchers,log1p + standardize,48.0,568037.0,3.2127238064646315,10039.5
+V6_selected,subscribers,log1p + standardize,0.0,9784.0,3.3937104192251497,22.5
+V6_selected,open_issues,log1p + standardize,0.0,54556.0,13.25839885370241,16.5
+V6_selected,size,log1p + standardize,1.0,21952570.0,11.524907382297155,7203.0
+V6_selected,topics_count,log1p + standardize,0.0,20.0,1.2526836594051356,3.0
+V6_selected,contributors,dropped,0.0,471.0,1.833513234579342,10.0
+V6_selected,releases,dropped,0.0,1111.0,6.060094509005188,0.0
+V6_selected,branches,dropped,1.0,5276.0,7.894386723820989,2.0
+V6_selected,readme_size,log1p + standardize,0.0,454225.0,5.808723525961343,6207.0
+V6_selected,has_wiki,standardize,0.0,1.0,,1.0
+V6_selected,has_projects,standardize,0.0,1.0,,1.0
+V6_selected,has_issues,dropped,0.0,1.0,,1.0
+V6_selected,has_pages,standardize,0.0,1.0,,0.0
+V6_selected,archived,standardize,0.0,1.0,,0.0
+V6_selected,disabled,standardize,0.0,0.0,,0.0
+V6_selected,repository_age_days,standardize,186.0,6403.0,-0.2046003439054107,3394.0
+V6_selected,days_since_last_update,log1p + standardize,0.0,1788.0,4.250448948923556,1.0
+V6_selected,days_since_last_commit,log1p + standardize,0.0,5452.0,1.3385537836577546,399.5
+V6_selected,fork_star_ratio,log1p + standardize,0.0,1.6767676767676767,3.3830616214803295,0.1444924409580595
+V6_selected,stars_per_contributor,dropped,1.7241379310344827,18747.5,4.306780497259387,170.96994535519127
+V6_selected,issues_per_star,log1p + standardize,0.0,0.3713733075435203,3.5842584606257772,0.004409455551755231
+V6_selected,documentation_score,log1p + standardize,0.0,443.5791015625,5.808723525961343,6.0615234375
+V6_selected,stars_per_day,log1p + standardize,0.008944870390653524,1044.4327176781003,7.499932176968803,2.611455929605202
+V6_selected,contributors_per_day,dropped,0.0,2.0044642857142856,8.238272517172408,0.004667192216332839
+V6_selected,releases_per_year,dropped,0.0,770.7366071428571,10.217490081985922,0.0
+V6_selected,commit_recency_score,log1p + standardize,0.00018338529249954154,1.0,2.094574584892887,0.002499719132681721
+V6_selected,update_recency_score,standardize,0.0005589714924538849,1.0,-0.21558354392170745,0.5
+V6_selected,contributors_per_branch,dropped,0.0,208.0,4.676813858948983,1.5
+V6_selected,watchers_per_star,standardize,0.9795918367346939,0.999998239554396,-1.4596435908428915,0.9999004033364808
+V6_selected,subscribers_per_star,log1p + standardize,0.0,1.0784313725490196,7.15482291964206,0.019782413023911087
+V6_selected,language_C,dropped,0.0,1.0,,0.0
+V6_selected,language_C++,dropped,0.0,1.0,,0.0
+V6_selected,language_Go,standardize,0.0,1.0,,0.0
+V6_selected,language_Java,standardize,0.0,1.0,,0.0
+V6_selected,language_JavaScript,standardize,0.0,1.0,,0.0
+V6_selected,language_Other,standardize,0.0,1.0,,0.0
+V6_selected,language_Python,standardize,0.0,1.0,,0.0
+V6_selected,language_Rust,dropped,0.0,1.0,,0.0
+V6_selected,language_TypeScript,standardize,0.0,1.0,,0.0
